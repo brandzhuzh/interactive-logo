@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Logo</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/framer-motion@11/dist/framer-motion.js"></script>
+    
+    <script type="text/babel" data-type="module">
+        const { useState, useRef, useEffect } = React;
+        const { motion } = Motion;
+
+        // SVG path data
+        const svgPaths = {
+            p1c4cd700: "M58.85 23.42C45.29 23.42 33.26 29.93 25.7 39.99C33.26 50.05 45.29 56.56 58.85 56.56C72.41 56.56 84.44 50.05 92 39.99C84.44 29.93 72.41 23.42 58.85 23.42Z",
+            p1d3f8180: "M11.72 148.28L0 160H40H80H120H160V120V80H120H80L68.28 91.72L11.72 148.28Z",
+            p314bc00: "M0 40V80H40H80L91.72 68.28L148.28 11.72L160 0H120.01H119.99H40.01H39.99H0V40Z",
+            p38a92b80: "M58.85 56.58C68.0069 56.58 75.43 49.1569 75.43 40C75.43 30.8431 68.0069 23.42 58.85 23.42C49.6931 23.42 42.27 30.8431 42.27 40C42.27 49.1569 49.6931 56.58 58.85 56.58Z",
+        };
+
+        const lipSvgPaths = {
+            p2839acc0: "M31.95 8.68C26.06 -7.51 6.65 1.99 0 12.64C7.25 22.6 19.56 28.62 31.95 28.56C44.34 28.62 56.65 22.6 63.9 12.64C57.25 1.99 37.84 -7.51 31.95 8.68Z",
+        };
+
+        const smileLipSvgPaths = {
+            p2fc2a7f0: "M37.87 10.09C31.41 -5.3 13.55 0.39 0 4.65C2.96 17.83 19.35 30.3 37.87 29.97C56.38 30.3 72.78 17.83 75.74 4.65C62.19 0.39 44.33 -5.3 37.87 10.09Z",
+        };
+
+        function InteractiveLogo() {
+            const [irisPosition, setIrisPosition] = useState({ x: 0, y: 0 });
+            const [isSmiling, setIsSmiling] = useState(false);
+            const [isBlinking, setIsBlinking] = useState(false);
+            const logoRef = useRef(null);
+
+            useEffect(() => {
+                const handleMouseMove = (e) => {
+                    if (!logoRef.current) return;
+
+                    const logoRect = logoRef.current.getBoundingClientRect();
+                    const eyeCenterX = logoRect.left + (58.85 / 160) * logoRect.width;
+                    const eyeCenterY = logoRect.top + (40 / 160) * logoRect.height;
+
+                    const angle = Math.atan2(e.clientY - eyeCenterY, e.clientX - eyeCenterX);
+                    const maxDistance = 8;
+                    const distance = Math.min(
+                        Math.hypot(e.clientX - eyeCenterX, e.clientY - eyeCenterY) / 20,
+                        maxDistance
+                    );
+
+                    const x = Math.cos(angle) * distance;
+                    const y = Math.sin(angle) * distance;
+
+                    setIrisPosition({ x, y });
+                };
+
+                window.addEventListener("mousemove", handleMouseMove);
+                return () => window.removeEventListener("mousemove", handleMouseMove);
+            }, []);
+
+            useEffect(() => {
+                const blinkInterval = setInterval(() => {
+                    setIsBlinking(true);
+                    setTimeout(() => setIsBlinking(false), 150);
+                }, 10000);
+
+                return () => clearInterval(blinkInterval);
+            }, []);
+
+            const handleClick = () => {
+                setIsSmiling(true);
+                setTimeout(() => setIsSmiling(false), 2000);
+            };
+
+            const mouthPathNeutral = lipSvgPaths.p2839acc0;
+            const mouthPathSmiling = smileLipSvgPaths.p2fc2a7f0;
+
+            return React.createElement(
+                motion.div,
+                {
+                    initial: { scale: 0.8, opacity: 0 },
+                    animate: { scale: 1, opacity: 1 },
+                    transition: { duration: 0.5 },
+                    className: "w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer p-8 md:p-12",
+                    onClick: handleClick
+                },
+                React.createElement(
+                    'div',
+                    { ref: logoRef, className: "relative w-full h-full aspect-square" },
+                    React.createElement(
+                        'svg',
+                        { className: "block w-full h-full", fill: "none", preserveAspectRatio: "xMidYMid meet", viewBox: "0 0 160 160" },
+                        React.createElement(
+                            'g',
+                            { clipPath: "url(#clip0_3_54)", id: "Layer_1" },
+                            React.createElement(
+                                'g',
+                                { id: "Group" },
+                                React.createElement('path', { d: svgPaths.p314bc00, fill: "#F6B1C1", id: "Vector" }),
+                                React.createElement('path', { d: svgPaths.p1d3f8180, fill: "#F6B1C1", id: "Vector_2" })
+                            ),
+                            React.createElement(
+                                'g',
+                                { transform: "translate(68, 108)" },
+                                React.createElement(motion.path, {
+                                    d: isSmiling ? mouthPathSmiling : mouthPathNeutral,
+                                    fill: "#EF534D",
+                                    id: "Vector_3",
+                                    animate: {
+                                        d: isSmiling ? mouthPathSmiling : mouthPathNeutral
+                                    },
+                                    transition: { duration: 0.3, ease: "easeInOut" }
+                                })
+                            ),
+                            React.createElement(motion.path, {
+                                d: svgPaths.p1c4cd700,
+                                fill: "white",
+                                id: "Vector_4",
+                                animate: {
+                                    scaleY: isBlinking ? 0.1 : 1,
+                                },
+                                style: { transformOrigin: "center" },
+                                transition: { duration: 0.15, ease: "easeInOut" }
+                            }),
+                            React.createElement(
+                                'g',
+                                { clipPath: "url(#eyeMask)" },
+                                React.createElement(
+                                    motion.g,
+                                    {
+                                        animate: {
+                                            x: irisPosition.x,
+                                            y: irisPosition.y,
+                                            scaleY: isBlinking ? 0.1 : 1,
+                                        },
+                                        style: { transformOrigin: "center" },
+                                        transition: {
+                                            x: { type: "spring", stiffness: 400, damping: 25 },
+                                            y: { type: "spring", stiffness: 400, damping: 25 },
+                                            scaleY: { duration: 0.15, ease: "easeInOut" }
+                                        }
+                                    },
+                                    React.createElement('path', { d: svgPaths.p38a92b80, fill: "#3B66AF", id: "Vector_5" })
+                                )
+                            )
+                        ),
+                        React.createElement(
+                            'defs',
+                            null,
+                            React.createElement(
+                                'clipPath',
+                                { id: "clip0_3_54" },
+                                React.createElement('rect', { fill: "white", height: "160", width: "160" })
+                            ),
+                            React.createElement(
+                                'clipPath',
+                                { id: "eyeMask" },
+                                React.createElement('path', { d: svgPaths.p1c4cd700 })
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(InteractiveLogo));
+    </script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</body>
+</html>
